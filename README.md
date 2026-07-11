@@ -8,7 +8,7 @@
 
 **Site:** [adamisom.github.io/scriptorium](https://adamisom.github.io/scriptorium/) — the skills in plain view, for everyone else.
 
-A [Claude Code](https://docs.claude.com/en/docs/claude-code) plugin that treats a text the way a medieval book workshop did: **copy** it faithfully, **correct** its errors, **illuminate** its meaning. Everything runs locally — your source text and the findings never leave the machine; no third-party API.
+A [Claude Code](https://docs.claude.com/en/docs/claude-code) plugin that treats a text the way a medieval book workshop did: **copy** it faithfully, **correct** its errors, **illuminate** its meaning. Local-first, honestly stated: your files stay on disk and your text goes only where your Claude conversations already go (Anthropic's API) — no extra services, no third-party uploads, findings written straight to local files.
 
 ## Scriptorium, defined
 
