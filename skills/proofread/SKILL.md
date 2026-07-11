@@ -155,7 +155,7 @@ You can't score recall without an answer key, but you can read the signals:
 ## Stronger recall (optional)
 
 Reach for these only when the basics leave errors on the table — and most want **clean
-text first** (the Copyist, when it lands):
+text first** (the `extract` skill — the Copyist):
 - **LanguageTool** (local, free, rule/n-gram) as a higher-precision mechanical pass —
   but only on clean text; it drowns in extraction artifacts.
 - **Correct-then-diff** for omissions (the weakest class): have the model rewrite *only*

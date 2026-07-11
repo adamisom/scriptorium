@@ -1,7 +1,7 @@
 {
   "name": "scriptorium",
-  "version": "0.1.0",
-  "description": "A digital scriptorium: local, privacy-first document skills for heterodox writers — extract (Copyist), correct (Corrector), and illuminate (Illuminator) any text.",
+  "version": "0.2.0",
+  "description": "A digital scriptorium: local, privacy-first document skills for heterodox writers — extract (Copyist), proofread & collate (Corrector), and illuminate & index (Illuminator) any text.",
   "author": {
     "name": "Adam Isom"
   },
@@ -9,8 +9,10 @@
   "license": "MIT",
   "keywords": [
     "proofreading",
+    "citation-audit",
     "book-review",
     "document-processing",
+    "text-cleanup",
     "writing",
     "local-first"
   ]

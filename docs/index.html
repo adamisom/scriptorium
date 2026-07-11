@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scriptorium — local document skills for independent writers</title>
+<meta name="description" content="A digital scriptorium: local, privacy-first document skills for independent writers and thinkers. Copyist extracts and cleans, Corrector proofreads and audits citations, Illuminator reviews inside the author's frame. Everything runs locally in Claude Code — your manuscripts never leave your machine.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Scriptorium — local document skills for independent writers">
+<meta property="og:description" content="Local, privacy-first document skills for writers and thinkers. Copy faithfully, correct rigorously, illuminate deeply — all on your own machine.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg:        #f6efe0;
+    --bg-panel:  #fbf6ea;
+    --bg-code:   #f0e7d3;
+    --ink:       #2c2620;
+    --ink-soft:  #5c5348;
+    --ink-faint: #8a7f6f;
+    --rule:      #ddd0b4;
+    --gold:      #9a7726;
+    --gold-soft: #b89246;
+    --oxblood:   #8a3033;
+    --accent:    var(--oxblood);
+    --shadow:    0 1px 2px rgba(60,46,20,.06), 0 8px 30px rgba(60,46,20,.06);
+    --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:        #17140f;
+      --bg-panel:  #201b14;
+      --bg-code:   #100d09;
+      --ink:       #e9e1cf;
+      --ink-soft:  #b6ab95;
+      --ink-faint: #7d7362;
+      --rule:      #3a3125;
+      --gold:      #d1a955;
+      --gold-soft: #c49b4a;
+      --oxblood:   #d98a72;
+      --accent:    var(--gold);
+      --shadow:    0 1px 2px rgba(0,0,0,.3), 0 10px 34px rgba(0,0,0,.35);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 19px;
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:hover { text-decoration-color: var(--gold-soft); }
+
+  h1, h2, h3 { font-weight: 600; line-height: 1.2; letter-spacing: .01em; }
+  h2 { font-size: 1.9rem; margin: 0 0 .2rem; }
+  h3 { font-size: 1.28rem; margin: 0; }
+
+  .eyebrow {
+    font-family: var(--sans);
+    font-size: .74rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-weight: 600;
+  }
+
+  code, pre { font-family: var(--mono); }
+
+  /* ---- Banner ---- */
+  header.banner { padding: 2.2rem 0 0; }
+  .banner-img {
+    display: block;
+    width: 100%;
+    max-width: 46rem;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+  }
+
+  /* ---- Hero ---- */
+  .hero { padding: 2.4rem 0 1.4rem; text-align: center; }
+  .hero h1 {
+    font-size: clamp(2.6rem, 8vw, 3.8rem);
+    margin: 0;
+    letter-spacing: .015em;
+  }
+  .hero .tagline {
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 1.15rem;
+    margin: .6rem 0 1.6rem;
+  }
+  .positioning {
+    font-size: 1.12rem;
+    max-width: 34rem;
+    margin: 0 auto;
+    color: var(--ink);
+  }
+  .positioning strong { color: var(--accent); font-weight: 600; }
+  .pledges {
+    list-style: none;
+    padding: 0;
+    margin: 1.6rem auto 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem .6rem;
+    justify-content: center;
+    font-family: var(--sans);
+    font-size: .82rem;
+  }
+  .pledges li {
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: .28rem .85rem;
+    color: var(--ink-soft);
+    background: var(--bg-panel);
+  }
+  .pledges li::before { content: "✦ "; color: var(--gold); }
+
+  /* ---- Rules & metaphor ---- */
+  .ornament {
+    text-align: center;
+    color: var(--gold);
+    letter-spacing: .6em;
+    margin: 3rem 0 2.6rem;
+    font-size: .9rem;
+  }
+  .metaphor { color: var(--ink-soft); }
+  .metaphor .lead { color: var(--ink); font-size: 1.06rem; }
+
+  /* ---- Roles table ---- */
+  .roles {
+    margin: 1.8rem 0 0;
+    border-top: 1px solid var(--rule);
+  }
+  .roles .role {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: .2rem 1.2rem;
+    padding: .95rem 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: baseline;
+  }
+  .roles .role .name {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .roles .role .name small {
+    display: block;
+    font-family: var(--sans);
+    font-size: .68rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-top: .15rem;
+  }
+  .roles .role .desc { color: var(--ink-soft); font-size: 1rem; }
+  .roles .role .desc code {
+    font-size: .82em;
+    background: var(--bg-code);
+    padding: .05em .35em;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+
+  /* ---- Skill sections ---- */
+  section.skill {
+    margin: 3rem 0;
+    padding: 1.8rem 1.7rem;
+    background: var(--bg-panel);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--gold);
+    border-radius: 6px;
+    box-shadow: var(--shadow);
+  }
+  section.skill .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .3rem .8rem;
+    margin-bottom: .1rem;
+  }
+  section.skill .role-tag {
+    font-family: var(--sans);
+    font-size: .72rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+  }
+  section.skill h3 code {
+    font-size: .82em;
+    background: var(--bg-code);
+    padding: .08em .4em;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+  section.skill p { margin: .8rem 0; }
+  section.skill .what { color: var(--ink); }
+
+  .label {
+    font-family: var(--sans);
+    font-size: .72rem;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-weight: 600;
+    margin: 1.3rem 0 .5rem;
+  }
+  pre {
+    background: var(--bg-code);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: .9rem 1rem;
+    overflow-x: auto;
+    font-size: .82rem;
+    line-height: 1.55;
+    margin: 0;
+    color: var(--ink);
+  }
+  pre .prompt { color: var(--gold); user-select: none; }
+  pre .cmt { color: var(--ink-faint); }
+
+  .refuses {
+    margin: 1.1rem 0 0;
+    padding: .85rem 1rem;
+    background: transparent;
+    border: 1px dashed var(--rule);
+    border-radius: 6px;
+    font-size: .95rem;
+    color: var(--ink-soft);
+  }
+  .refuses b {
+    font-family: var(--sans);
+    font-size: .72rem;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--oxblood);
+    font-weight: 600;
+    display: block;
+    margin-bottom: .3rem;
+  }
+
+  /* ---- Install ---- */
+  .install ol { padding-left: 1.2rem; }
+  .install li { margin: .5rem 0; }
+  .install pre { margin: .6rem 0; }
+
+  /* ---- Footer ---- */
+  footer {
+    margin: 4rem 0 3rem;
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--rule);
+    font-family: var(--sans);
+    font-size: .85rem;
+    color: var(--ink-faint);
+    text-align: center;
+  }
+  footer a { color: var(--ink-soft); }
+  footer .repo { font-size: 1rem; }
+
+  @media (max-width: 34rem) {
+    body { font-size: 18px; }
+    .roles .role { grid-template-columns: 1fr; gap: .1rem; }
+    section.skill { padding: 1.4rem 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="banner">
+  <div class="wrap">
+    <img class="banner-img" src="scriptorium.jpg"
+         alt="A medieval scribe at a writing desk in a candle-lit scriptorium, the word Scriptorium illuminated above in gold.">
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>Scriptorium</h1>
+    <p class="tagline">Local document skills for independent writers — copy, correct, illuminate.</p>
+    <p class="positioning">
+      A <a href="https://docs.claude.com/en/docs/claude-code">Claude Code</a> plugin that
+      works a text the way a medieval book workshop did.
+      Everything runs <strong>locally on your machine</strong> — your manuscripts and the
+      findings never leave it, and no third-party API sees a word.
+      Built for <strong>fidelity over flash</strong>: precision before recall, nothing
+      auto-applied, the writer always has the final say.
+    </p>
+    <ul class="pledges">
+      <li>Runs in Claude Code</li>
+      <li>Manuscripts stay on your machine</li>
+      <li>No analytics, no accounts</li>
+      <li>You rule on every change</li>
+    </ul>
+  </section>
+
+  <div class="ornament">❧ ⁘ ❧</div>
+
+  <section class="metaphor">
+    <p class="eyebrow">What a scriptorium was</p>
+    <p class="lead">
+      A <em>scriptorium</em> (Latin, <em>“a place for writing”</em>) was the room in a
+      monastery where books were made before the printing press. The work was divided among
+      specialists: a <strong>copyist</strong> faithfully reproduced the exemplar; a
+      <strong>corrector</strong> checked each copy against the original and emended errors;
+      an <strong>illuminator</strong> added the initials and gold leaf that made a finished
+      text rich and legible.
+    </p>
+    <p>
+      Those three roles map cleanly onto what a writer still needs done to a document —
+      so they’re the roles here, now filled by five skills. Reading and writing aren’t two
+      camps; they’re one continuum, and these tools work a text from both directions.
+    </p>
+
+    <div class="roles">
+      <div class="role">
+        <div class="name">Copyist <small>reproduce</small></div>
+        <div class="desc"><code>extract</code> — pulls clean, faithful text out of a messy source so the others have clean copy to work on.</div>
+      </div>
+      <div class="role">
+        <div class="name">Corrector <small>correct</small></div>
+        <div class="desc"><code>proofread</code> for objective language slips, <code>collate</code> to audit every citation against the author’s own sources.</div>
+      </div>
+      <div class="role">
+        <div class="name">Illuminator <small>illuminate</small></div>
+        <div class="desc"><code>inside-frame</code> reviews a text from inside its own frame into a personal operating manual; <code>index</code> feeds it the key terms and load-bearing quotes first.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ornament">❧ ⁘ ❧</div>
+
+  <!-- ============ EXTRACT ============ -->
+  <section class="skill">
+    <div class="head">
+      <span class="role-tag">Copyist · the clean copy</span>
+    </div>
+    <h3><code>extract</code></h3>
+
+    <p class="what">
+      A faithful cleanup pass that turns a messy extraction — a PDF→text or OCR dump, pasted
+      e-book text, an auto-transcript — into clean, re-flowed prose: page numbers and running
+      heads stripped, shattered sentences reassembled, words broken across a line-end rejoined.
+      It’s the upstream stage the other skills want — clean input means fewer artifacts hiding
+      real errors for the Corrector, and reliable, Ctrl-F-locatable quotes for the Illuminator.
+      Its signature is <em>fidelity over fluency</em>: it removes only what is objectively
+      <em>not</em> the author’s words, and defaults to <em>keep</em> whenever a line might be the
+      author’s rather than an artifact — every judgment call is flagged, never a silent cut.
+      A mechanical sweep proposes candidates; you dispose. Book-length input fans out into
+      parallel clean/verify agents.
+    </p>
+
+    <p class="label">Example</p>
+    <pre><span class="prompt">&gt;</span> Clean up this OCR dump — ~/scans/chapter-3.txt — keep the words exactly.
+
+<span class="cmt"># it proposes cuts; you rule on each. crude local sweep first:</span>
+<span class="prompt">$</span> python skills/extract/extract_check.py chapter-3.txt
+<span class="cmt"># book-length? it fans out into parallel clean + verify agents.</span></pre>
+
+    <div class="refuses">
+      <b>What it refuses</b>
+      Editing, rewriting, summarizing, condensing, translating, or fixing grammar and typos.
+      Cleaning isn’t correcting — those are the Corrector’s call, made <em>after</em> this pass.
+    </div>
+  </section>
+
+  <!-- ============ PROOFREAD ============ -->
+  <section class="skill">
+    <div class="head">
+      <span class="role-tag">Corrector · the slips</span>
+    </div>
+    <h3><code>proofread</code></h3>
+
+    <p class="what">
+      A precision-first proofreading pass that finds <em>objective</em> language errors only —
+      wrong-word swaps (lead/led, its/it’s), dropped words, doubled words, subject-verb
+      agreement, punctuation, typos — and never touches style, voice, or a deliberate choice.
+      A false alarm on a polished writer is worse than a missed error, so a skeptical verifier
+      defaults to <em>reject</em>, every finding carries a confidence tier, and nothing is
+      auto-applied: you get a triage table to rule on. It learns your voice over runs through
+      an <code>anti-patterns.md</code> file that remembers both your real tics and your
+      intentional quirks.
+    </p>
+
+    <p class="label">Example</p>
+    <pre><span class="prompt">&gt;</span> Proofread ~/writing/my-essay.md
+
+<span class="cmt"># book-length? it fans out into parallel find/verify agents.</span>
+<span class="cmt"># or run the standalone mechanical sweep — pure Python, no model:</span>
+<span class="prompt">$</span> python skills/proofread/proofread_check.py my-essay.txt -o findings.csv</pre>
+
+    <div class="refuses">
+      <b>What it refuses</b>
+      Developmental editing, restructuring, rewriting, or style and clarity feedback.
+      If you want those, it says so and stops.
+    </div>
+  </section>
+
+  <!-- ============ COLLATE ============ -->
+  <section class="skill">
+    <div class="head">
+      <span class="role-tag">Corrector · the sources</span>
+    </div>
+    <h3><code>collate</code></h3>
+
+    <p class="what">
+      A citation audit that checks a document — or a podcast transcript — against the author’s
+      <em>own</em> provided sources: does the quote really appear in the paper it’s attributed
+      to, do the cited numbers match, does “the study says X” actually hold, does the document
+      contradict itself? It works only from source files you supply on disk — never the open
+      web — so the folder is the entire universe of ground truth. A false “misquote” accusation
+      impugns a careful author, so it’s the worst output the skill can produce; the verifier
+      defaults to reject, and caption garble in auto-transcripts is flagged as a transcription
+      artifact, never as the author’s error.
+    </p>
+
+    <p class="label">Example</p>
+    <pre><span class="prompt">&gt;</span> Audit this Based Camp transcript against the sources in ~/research/caplan/
+<span class="cmt">#  → episode.txt checked claim-by-claim against the folder’s papers</span>
+<span class="cmt">#  → writes episode_audit.csv: each quote, its source, the verdict</span></pre>
+
+    <div class="refuses">
+      <b>What it refuses</b>
+      Deciding whether a claim is <em>true</em>, fact-checking against the open web, or judging
+      any claim for which no source was provided — those are listed as unauditable, never judged.
+    </div>
+  </section>
+
+  <!-- ============ INSIDE-FRAME ============ -->
+  <section class="skill">
+    <div class="head">
+      <span class="role-tag">Illuminator · the meaning</span>
+    </div>
+    <h3><code>inside-frame</code></h3>
+
+    <p class="what">
+      An enthusiastic, analytically sharp review of a book or essay <em>from inside its own
+      framework</em> — in the <a href="https://www.astralcodexten.com/">Astral Codex Ten</a>
+      tradition of long, rigorous, openly enthusiastic reviews — welded to a personal
+      <em>operating manual</em> of concrete, implementable frameworks drawn from the text:
+      an if/then table traceable to passages, a worksheet that forces an honest admission, the
+      one change to install now. Built for heterodox or unconventional works you want to
+      understand on their own terms rather than hold at arm’s length. Not a jailbreak — it
+      navigates Claude’s own evenhandedness carve-out, that a request to argue <em>for</em> a
+      position is a request for the best case its defenders would give.
+    </p>
+
+    <p class="label">Example</p>
+    <pre><span class="prompt">&gt;</span> Give me a steelman review of The Pragmatist’s Guide to Relationships,
+  inside its own frame — plus an operating manual I can actually use.
+
+<span class="cmt"># portable version: fill skills/inside-frame/template.md, attach the</span>
+<span class="cmt"># PDF at the top of a fresh Opus chat, set thinking effort to high.</span></pre>
+
+    <div class="refuses">
+      <b>What it refuses</b>
+      A neutral summary, a balanced or mainstream-critical book report, or fact-checking.
+      It argues the strongest case, honestly — it doesn’t perform balance.
+    </div>
+  </section>
+
+  <!-- ============ INDEX ============ -->
+  <section class="skill">
+    <div class="head">
+      <span class="role-tag">Illuminator · the terms</span>
+    </div>
+    <h3><code>index</code></h3>
+
+    <p class="what">
+      A precision-first indexing pass that turns a clean text into two local artifacts a review
+      can stand on: a <code>book_vocabulary</code> block — the author’s <em>own</em> coined or
+      redefined key terms, each with the author’s definition and a Ctrl-F locator, formatted to
+      paste straight into <code>inside-frame</code>’s template — and a quote-bank of the most
+      load-bearing verbatim quotes (theses, definitions, striking claims), organized by theme.
+      It’s the helper that feeds the Illuminator: that vocabulary block does the heaviest lifting
+      in a frame review, and generic vocabulary is exactly what collapses an operating manual
+      into generic advice. Its discipline is <em>selectivity over completeness</em> — ~8–15 terms
+      and ~20–40 quotes a book, because the cut is where the value is — under a verbatim rule
+      where every quote appears exactly in the source, certified by a mechanical gate.
+    </p>
+
+    <p class="label">Example</p>
+    <pre><span class="prompt">&gt;</span> Index The Pragmatist’s Guide to Relationships for an inside-frame review.
+
+<span class="cmt">#  → *_vocabulary.md: the author’s coined terms, ready to paste into inside-frame</span>
+<span class="cmt">#  → *_quotes.md: ~30 load-bearing verbatim quotes, organized by theme</span>
+<span class="cmt"># then the verbatim gate certifies each quote is really in the source:</span>
+<span class="prompt">$</span> python skills/index/index_verify.py book_quotes.md the-book.txt</pre>
+
+    <div class="refuses">
+      <b>What it refuses</b>
+      Summarizing, paraphrasing into a digest, interpreting, or giving an opinion — anything
+      non-verbatim. If you want the review itself rather than its raw material, that’s
+      <code>inside-frame</code>.
+    </div>
+  </section>
+
+  <div class="ornament">❧ ⁘ ❧</div>
+
+  <!-- ============ INSTALL ============ -->
+  <section class="install">
+    <h2>Install</h2>
+    <p class="eyebrow">A Claude Code plugin</p>
+    <ol>
+      <li>Open the <a href="https://github.com/adamisom/scriptorium">Scriptorium repo</a> in Claude Code.</li>
+      <li>Tell Claude to install the plugin for you — it’s a standard local plugin, so you don’t need to wire anything up by hand.</li>
+      <li>The skills then trigger from their own descriptions: just ask Claude to proofread a draft, check your citations, or review a book inside its frame.</li>
+    </ol>
+    <p style="color:var(--ink-soft); font-size:1rem;">
+      The <code>inside-frame</code> template and the <code>proofread</code> mechanical sweep
+      also work standalone, without the plugin installed.
+    </p>
+  </section>
+
+  <footer>
+    <p class="repo">
+      <a href="https://github.com/adamisom/scriptorium">github.com/adamisom/scriptorium</a>
+    </p>
+    <p>
+      A personal tool, shared in public · MIT-licensed · by Adam Isom.<br>
+      No analytics. No email capture. Fidelity over flash.
+    </p>
+  </footer>
+
+</main>
+</body>
+</html>

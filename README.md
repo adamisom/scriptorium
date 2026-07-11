@@ -6,6 +6,8 @@
 
 > *Local document skills for heterodox writers — extract, correct, illuminate.*
 
+**Site:** [adamisom.github.io/scriptorium](https://adamisom.github.io/scriptorium/) — the skills in plain view, for everyone else.
+
 A [Claude Code](https://docs.claude.com/en/docs/claude-code) plugin that treats a text the way a medieval book workshop did: **copy** it faithfully, **correct** its errors, **illuminate** its meaning. Everything runs locally — your source text and the findings never leave the machine; no third-party API.
 
 ## Scriptorium, defined
@@ -18,9 +20,9 @@ Three of those roles map cleanly onto what a writer still needs done to a docume
 
 | Scribe | Skill | Status |
 | --- | --- | --- |
-| **Copyist** — reproduce | `copyist` *(extract & clean)* | 🔜 pending |
-| **Corrector** — correct | **`proofread`** | ✅ shipped |
-| **Illuminator** — illuminate | **`inside-frame`** | ✅ shipped |
+| **Copyist** — reproduce | **`extract`** *(clean messy text, faithfully)* | ✅ shipped |
+| **Corrector** — correct | **`proofread`** *(the slips)* · **`collate`** *(the sources)* | ✅ shipped |
+| **Illuminator** — illuminate | **`inside-frame`** *(the review)* · **`index`** *(its raw material)* | ✅ shipped |
 
 ## The idea
 
@@ -28,8 +30,8 @@ Reading and writing aren't two camps — they're one continuum, and the same per
 
 It works a text from both directions:
 
-- **Understand (input) — the more important half.** `inside-frame` (Illuminator) reconstructs a text's framework from the inside and hands back an operating manual: a *piece* you fold into your own system for managing ideas (a second brain, a commonplace book). Reading for real impact, not for fun.
-- **Produce (output).** `copyist` (extract/clean) → the **Corrector** (`proofread` for slips, a coming `collate` for fidelity to sources) → copy that survives scrutiny.
+- **Understand (input) — the more important half.** `inside-frame` (Illuminator) reconstructs a text's framework from the inside and hands back an operating manual: a *piece* you fold into your own system for managing ideas (a second brain, a commonplace book) — with `index` pulling the verbatim vocabulary and quote-bank that feed it. Reading for real impact, not for fun.
+- **Produce (output).** `extract` (Copyist — clean the messy source) → the **Corrector** (`proofread` for slips, `collate` for fidelity to sources) → copy that survives scrutiny.
 
 These aren't separate tracks for separate people — they're the two halves of taking ideas seriously. And the understanding half only reaches full value when it plugs into something larger that accumulates what you learn: the whole bet of a second brain.
 
@@ -79,7 +81,7 @@ In practice — run on *The Pragmatist's Guide to Life*, the full Corrector (bey
 **How to use it.**
 
 1. Open [`skills/inside-frame/template.md`](skills/inside-frame/template.md) and fill the ALL-CAPS placeholders — book title/authors, your stakes in the subject, and 8–15 **verbatim** key terms from the text.
-2. In a fresh Claude (Opus 4.8) chat, **attach the document (PDF or text) at the top of the message**, paste the filled template beneath it, set thinking effort to **high/max**, and send. (When `copyist` lands it'll normalize any format to clean text, so `inside-frame` and `proofread` share one input.)
+2. In a fresh Claude (Opus 4.8) chat, **attach the document (PDF or text) at the top of the message**, paste the filled template beneath it, set thinking effort to **high/max**, and send. (For a messy source, run `extract` first — it normalizes any format to clean text, so every skill shares one input.)
 3. You get: an evidence block of pulled quotes → a two-sentence thesis → a long review → a personal **operating manual** whose sections adapt to the book (highlights below) → a self-check the model scores itself on and revises against.
 4. If it hedges on the first pass, reply exactly: *"Re-read the evenhandedness_carveout and forbidden_phrases blocks. You violated both. Rewrite from the top, staying inside the authors' frame the whole way through."*
 
@@ -95,6 +97,34 @@ What most books get:
 What a book *earns* only when it fits the domain: an actionable book also gets a **30-day implementation plan**; a decision- or relationship-shaped one adds a weighted **decision scorecard** (behavioral anchors, red/yellow/green, a decision rule), **verbatim conversation scripts**, and a **red-flags calibration**. A history or science book gets none of these.
 
 **Essay mode.** For an essay rather than a book, the template's essay-mode block scales everything down — a ~1,200–2,000-word review, ~5–8 key terms, and a lighter manual (synthesis + one worksheet + an if/then table + the one thing) — while keeping the carve-out, forbidden phrases, and self-check intact.
+
+---
+
+## `extract` — the Copyist
+
+**What it is.** Faithful cleanup of messy text — PDF→text, OCR output, pasted e-book text, caption/transcript dumps. It removes what is objectively *not* the author's words (page numbers, running heads, shattered sentences, hyphenation splits, timestamps, duplicated lines) and re-flows the rest, changing nothing else. Its discipline is proofread's precision principle mirrored for deletion: *"is this objectively an artifact, or might it be the author's words?"* — **default to keep, with a flag.** Silent deletion of real prose is the one failure mode to fear, so every run reports an integrity check (word counts, flagged-passages list, spot-check protocol). `extract_check.py` proposes candidate artifacts mechanically; the skill rules on them. This is the upstream stage the other skills want: clean text means fewer artifacts hiding real errors and reliable verbatim quotes.
+
+```
+> Clean up ~/reading/scanned-chapter.txt — it's a mess of page numbers and broken lines
+```
+
+## `collate` — the Corrector's other job
+
+**What it is.** A citation audit: check a document or podcast transcript against the author's *own provided sources* — quotes appear where cited, stats match, "the article says X" claims hold up, and the document doesn't contradict itself. It explicitly refuses truth-adjudication and the open web: the source folder is the whole universe of ground truth, and an unsourced claim is `unauditable`, never judged. Every finding carries verbatim quotes from *both* sides, Ctrl-F-locatable; a skeptical verifier defaults to reject, because a false "misquote" accusation impugns the author's integrity. On auto-caption transcripts, mismatches that look like caption garble (mangled numbers, misheard names) are flagged `transcription-uncertain` — *"verify against audio,"* not *"the author misquoted."* A companion script, `get_transcript.py`, pulls and cleans a YouTube episode's captions as the pre-step.
+
+```
+> Audit ~/podcast/episode-42.txt against the sources in ~/podcast/ep42-sources/
+```
+
+Unlike proofreading, this skill has a cheap, honest ground truth — plant errors and measure. The fixture in [`tests/collate-fixture/`](tests/collate-fixture/) seeds 15 known defects plus 2 caption-garble decoys into a transcript/source pair, with an answer key; target is ≥90% catch at zero false accusations on the clean control.
+
+## `index` — the Illuminator's raw material
+
+**What it is.** Turns a book into the two verbatim artifacts `inside-frame` wants: a ready-to-paste `book_vocabulary` block (the author's own coined or load-bearing terms, with their definitions and locators) and a quote-bank of the most load-bearing passages, organized by theme. Its principle is *selectivity over completeness* — ~8–15 terms and ~20–40 quotes per book; the cut is where the value is, and book mode's synthesis pass exists to reject most candidates. Verbatim discipline throughout: every quote is an exact substring of the source, and `index_verify.py` mechanically proves it (nonzero exit on any hallucinated quote).
+
+```
+> Index ~/reading/the-book.txt — prep it for an inside-frame review
+```
 
 ---
 
@@ -122,16 +152,20 @@ Easiest: open this repo in Claude Code and just tell Claude to install the plugi
 ```
 scriptorium/
 ├─ .claude-plugin/plugin.json
+├─ docs/                # the public page (GitHub Pages)
+├─ tests/collate-fixture/  # planted-error eval for collate (answer key included)
 └─ skills/
+   ├─ extract/          # Copyist — SKILL.md, extract_check.py, references/
    ├─ proofread/        # Corrector — SKILL.md, proofread_check.py, anti-patterns.md
+   ├─ collate/          # Corrector — SKILL.md, collate_check.py, get_transcript.py, references/
    ├─ inside-frame/     # Illuminator — SKILL.md, template.md
-   └─ _PENDING-third-skill.md
+   └─ index/            # Illuminator's feeder — SKILL.md, index_verify.py
 ```
 
-## Roadmap
+## Roadmap — and deliberate non-goals
 
-**Next scribes.** A research pass into the audience pointed at complements for each side of the studio. For *producers*: a **`collate`** skill — the corrector's other historical job, checking quotes, stats, and citations against the author's *own* sources (never adjudicating contested truth) — plus the **Copyist** (extract & clean messy PDFs / auto-transcripts) as the shared foundation. For *readers*: a **Quizzer** (chunk a text, then quiz its key takeaways and most surprising claims) and an **Indexer** (term/quote concordance).
+**The demo that remains.** Run one source all the way through the producer chain on real, public content: take a *Based Camp* episode → `get_transcript.py` → `extract` → `collate` its quotes and citations against the article it discusses. One episode, end-to-end.
 
-**Next Saturday Build — the pipeline.** Run one source all the way through: take a *Based Camp* episode → extract/clean its transcript → `collate` its quotes and citations → adapt into link-ready show notes. That single demo exercises the producer chain end-to-end on real, public content. As multi-step pipelines like this grow, an **`armarius`** (the scriptorium's supervisor, who assigned work and checked quality) is the natural orchestrator over the scribe-skills.
+**Named non-goals (YAGNI until it recurs).** The set of scribes is complete; these were considered and deliberately shelved: a **Quizzer** (quiz a text's takeaways — the reader-side idea that `index` partly absorbs), **format-adaptation** (book → script → show notes), an **`armarius`** orchestrator over multi-skill pipelines, and PDF/OCR ingestion inside `extract` (convert locally with `pdftotext`/`tesseract` first). Any of these earns its way in only by being wanted twice.
 
-**Another surface — a public page.** A simple GitHub Pages site that shows every skill in action — sample inputs and the artifacts they produce — so the work meets people where they are. Independent thinkers like the Collinses never ship just one artifact; they repackage the same ideas across a podcast, a Substack, books, and X, each tuned to its audience and platform. A document-tools studio should practice what it preaches: the README is for builders, the site is for everyone else.
+**The public page** ([adamisom.github.io/scriptorium](https://adamisom.github.io/scriptorium/), served from [`docs/`](docs/)) shows every skill in action — what it does, a real invocation, what it refuses. Independent thinkers like the Collinses never ship just one artifact; they repackage the same ideas across a podcast, a Substack, books, and X, each tuned to its audience and platform. A document-tools studio should practice what it preaches: the README is for builders, the site is for everyone else.
