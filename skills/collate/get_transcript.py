@@ -34,9 +34,10 @@ import subprocess
 import sys
 import tempfile
 
-# Language codes we accept, in preference order. Manual "en" beats an auto track; for a
-# non-English video the auto original track is "en-orig" (a machine translation to en),
-# so it sorts last.
+# Language codes we accept, in preference order. A manual "en" track beats everything.
+# Among auto tracks, "en-orig" is YouTube's speech recognition on an English video, and
+# download_captions asks for it on its own first: requesting "en.*" also pulls the
+# translated "en" track, which is the one YouTube rate-limits (HTTP 429).
 LANG_PREFERENCE = ["en", "en-US", "en-GB", "en-CA", "en-AU", "en-orig"]
 
 # A VTT cue timing line, e.g. "00:01:23.400 --> 00:01:25.900 align:start position:0%".
@@ -99,23 +100,37 @@ def pick_sub(paths):
 def download_captions(source, tmpdir):
     """Download English captions into tmpdir. Try manually-authored subs first; fall
     back to auto-generated. Returns (vtt_path, is_auto) or (None, None) if none exist.
+    If yt-dlp fails and no attempt produced a file, the download error is reported
+    instead, so a rate limit isn't mistaken for a video with no captions.
 
     Filenames are forced to `%(id)s.<lang>.vtt`, so odd video titles can't produce odd
     filenames — the id is a stable [A-Za-z0-9_-] token."""
     outtmpl = os.path.join(tmpdir, "%(id)s.%(ext)s")
-    common = ["--skip-download", "--no-playlist", "--sub-format", "vtt",
-              "--sub-langs", "en.*", "-o", outtmpl]
+    errors = []
 
-    run_ytdlp(["--write-subs", *common, source])
-    manual = glob.glob(os.path.join(tmpdir, "*.vtt"))
+    def attempt(write_flag, langs):
+        proc = run_ytdlp([write_flag, "--skip-download", "--no-playlist",
+                          "--sub-format", "vtt", "--sub-langs", langs,
+                          "-o", outtmpl, source])
+        found = glob.glob(os.path.join(tmpdir, "*.vtt"))
+        if proc.returncode != 0 and not found:
+            lines = (proc.stderr or "").strip().splitlines()
+            errors.append(next((l for l in reversed(lines) if l.startswith("ERROR")),
+                               lines[-1] if lines else "unknown error"))
+        return found
+
+    manual = attempt("--write-subs", "en.*")
     if manual:
         return pick_sub(manual), False
 
-    run_ytdlp(["--write-auto-subs", *common, source])
-    auto = glob.glob(os.path.join(tmpdir, "*.vtt"))
-    if auto:
-        return pick_sub(auto), True
+    for langs in ("en-orig", "en.*"):
+        auto = attempt("--write-auto-subs", langs)
+        if auto:
+            return pick_sub(auto), True
 
+    if errors:
+        hint = " YouTube is rate-limiting; wait and retry." if "429" in errors[-1] else ""
+        fail("caption download failed — %s.%s" % (errors[-1], hint), 6)
     return None, None
 
 
